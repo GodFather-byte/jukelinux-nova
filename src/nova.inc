@@ -625,6 +625,23 @@ begin
   end;
 end;
 
+{ CDs novos: uma pasta de músicas copiada para /home/jkb/musicas não aparece na jukebox sem genero.txt e sem as duas
+  capas. O preparar-cds.sh (instalado junto com a jukebox) cria o que falta: o ritmo sai do gênero gravado na música
+  (ou DIVERSOS) e as capas da imagem embutida, de uma imagem da pasta ou do nome do CD. Roda antes de a tela existir,
+  para os CDs novos já entrarem na carga. Sem o script, ou se ele falhar, a jukebox abre do mesmo jeito. }
+procedure Nova_Prepara_Cds;
+const
+  SCRIPT_CDS = '/home/jkb/jukelinux/preparar-cds.sh';
+begin
+  if not FileExists(SCRIPT_CDS) then
+    Exit;
+  try
+    ExecuteProcess('/bin/sh', [SCRIPT_CDS]);
+  except
+    { o script é uma ajuda: a abertura segue }
+  end;
+end;
+
 { ---------------------------------------------------------------------------------------------------------------
   Pesquisa de músicas pelas teclas da jukebox (sem teclado). Abre com Cancelar apertado 3 vezes seguidas (ou com a
   tecla de teclapesquisa.txt, se houver um botão para isso). Na tela de pesquisa:

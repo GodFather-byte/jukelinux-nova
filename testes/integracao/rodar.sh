@@ -34,6 +34,10 @@ mkdir "$T/u"
 fpc -Mobjfpc -Sh -O2 -Fu"$SRC" -Fi"$T" -Fi"$SRC" -FU"$T/u" -FE"$T" "$AQUI/licenca_teste.lpr" >/dev/null
 "$T/licenca_teste" "$JUKE"
 python3 -I "$AQUI/dados.py" "$JUKE" "$MUS"
+# uma pasta de músicas copiada como veio (sem ritmo e sem capas): a jukebox a prepara sozinha ao abrir
+mkdir -p "$MUS/PASTA COPIADA - TESTE"
+head -c 4096 /dev/zero > "$MUS/PASTA COPIADA - TESTE/musica.mp3"
+cp "$RAIZ/instalacao/preparar-cds.sh" "$JUKE/preparar-cds.sh"
 rm -f /tmp/jukelinux-nova-erros.log
 
 # abre a jukebox por alguns segundos (carrega CDs, cartões e o ranking) e fecha
@@ -91,6 +95,8 @@ confere "cartão 12345678 com 7 créditos (aacartoes.txt)" 'grep -qx "12345678 -
 confere "cartoes.ccc continua com 3 registros de 38 bytes" '[ "$(stat -c %s "$JUKE/cartoes.ccc")" = 114 ]'
 confere "lançamento: ritmo LANCAMENTOS na lista de ritmos" 'grep -q "LANCAMENTOS" "$JUKE/ritmos.txt"'
 confere "inicio.sh criado" '[ -x "$JUKE/inicio.sh" ]'
+confere "pasta copiada: a jukebox criou o ritmo (DIVERSOS) e as duas capas ao abrir" \
+  '[ "$(cat "$MUS/PASTA COPIADA - TESTE/genero.txt" 2>/dev/null)" = "DIVERSOS" ] && [ -s "$MUS/PASTA COPIADA - TESTE/capa.jpg" ] && [ -s "$MUS/PASTA COPIADA - TESTE/capapequena.jpg" ]'
 if [ -n "$CARTAO_LIDO" ]; then
   confere "pesquisa EMO pelas teclas leva à música 01 - EMOCOES" 'grep -q "Pesquisa: EMO -> 01 - EMOCOES" "$JUKE/log.txt"'
   confere "cartão 01234567 lido no modo Bar: usou 1 crédito (5 -> 4 no cartoes.ccc)" 'python3 -I "$AQUI/cartao.py" "$JUKE/cartoes.ccc" | grep -qx "01234567 - 4"'

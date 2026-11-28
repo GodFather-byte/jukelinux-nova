@@ -13,6 +13,11 @@ JukeLinux Nova - instalação (Linux Mint 21/22, Ubuntu 22.04/24.04 ou máquina 
 3. Abra a jukebox (ou reinicie):  /home/jkb/jukelinux/iniciar-jukebox.sh
    A jukebox abre direto: não pede ativação nem chave.
 
+   Pasta copiada sem genero.txt ou sem capas: a jukebox arruma sozinha ao abrir (preparar-cds.sh). O ritmo sai do
+   gênero gravado na música (sem gênero, DIVERSOS) e a capa da imagem que vem na música, de uma imagem da pasta ou,
+   sem nenhuma, é feita com o nome do CD. Para trocar, edite o genero.txt ou ponha outra capa.jpg/capapequena.jpg.
+   O que foi criado fica em /home/jkb/jukelinux/log-preparar-cds.txt.
+
 4. Baixar músicas do YouTube: atalho "Baixar músicas do YouTube" no menu (ou /home/jkb/jukelinux/baixar-youtube.sh).
    Cole o link de um vídeo ou de uma playlist, dê o nome do CD (ARTISTA - CD), escolha o ritmo e se é música (mp3)
    ou vídeo (mp4). O CD fica pronto em /home/jkb/musicas, com as capas tiradas da miniatura; feche e abra a jukebox.

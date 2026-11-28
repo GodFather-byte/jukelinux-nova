@@ -19,7 +19,7 @@ jobs:
       - name: Instalar Lazarus e Free Pascal
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq lazarus-ide lcl-gtk2 lcl-units fpc xvfb xdotool >/dev/null
+          sudo apt-get install -y -qq lazarus-ide lcl-gtk2 lcl-units fpc xvfb xdotool ffmpeg imagemagick >/dev/null
           lazbuild --version
 
       - name: Chave da licença
@@ -33,10 +33,11 @@ jobs:
             cp src/licenca_chave.desenvolvimento.inc src/licenca_chave.inc
           fi
 
-      - name: Testes (músicas cifradas e licença)
+      - name: Testes (músicas cifradas, licença e CDs novos)
         run: |
           sh testes/musica/rodar.sh
           sh testes/licenca/rodar.sh
+          sh testes/preparar/rodar.sh
 
       - name: Compilar
         run: lazbuild --widgetset=gtk2 --build-mode=Default jukelinux.lpi
@@ -52,7 +53,7 @@ jobs:
       - name: Montar o pacote de instalação
         run: |
           mkdir pacote
-          cp jukelinux instalacao/instalar.sh instalacao/pix.txt.exemplo instalacao/LEIA-ME.txt instalacao/baixar-youtube.sh pacote/
+          cp jukelinux instalacao/instalar.sh instalacao/pix.txt.exemplo instalacao/LEIA-ME.txt instalacao/baixar-youtube.sh instalacao/preparar-cds.sh pacote/
 
       - uses: actions/upload-artifact@v4
         with:
