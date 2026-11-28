@@ -138,6 +138,20 @@ já existe, as faixas entram depois das que estão, até 40. Sem argumentos, o s
 terminal: `baixar-youtube.sh LINK "ARTISTA - CD" "MP - MPB" [mp3|mp4]`. O yt-dlp se atualiza antes de cada
 download, porque o YouTube muda sempre. Baixe só o que tem direito de tocar (direitos autorais / ECAD).
 
+## CDs novos: ritmo e capas automáticos
+
+Uma pasta de músicas copiada para `/home/jkb/musicas` vira CD sozinha: ao abrir, a Nova roda o `preparar-cds.sh`
+(instalado na pasta da jukebox), que cria só o que falta em cada pasta com `.mp3`/`.mp4`:
+
+- **`genero.txt`:** o gênero gravado na primeira música, em maiúsculas e sem acento. Se já existe um ritmo com esse
+  nome em outro CD (`MPB` acha `MP - MPB`), usa o nome igual; sem gênero, `DIVERSOS`.
+- **`capa.jpg` (400x400) e `capapequena.jpg` (200x200):** a imagem embutida numa música; se não houver, uma imagem
+  solta na pasta (`.jpg`, `.jpeg`, `.png`) ou uma cena do vídeo; por último, uma capa feita na hora com o nome do CD.
+
+Não muda o que já existe nem os nomes das músicas. Numa pasta só de leitura (o espelho do HD de músicas das máquinas
+antigas) não tem como gravar: registra e segue. O que foi feito fica em `log-preparar-cds.txt`. À mão:
+`preparar-cds.sh` (todas as pastas) ou `preparar-cds.sh "PASTA DO CD"`. Teste: `testes/preparar/rodar.sh`.
+
 ## Teste de integração
 
 `sudo sh testes/integracao/rodar.sh` monta uma máquina de teste em `/home/jkb/jukelinux` e `/home/jkb/musicas` (o que
