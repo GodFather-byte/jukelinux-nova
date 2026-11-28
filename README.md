@@ -8,7 +8,7 @@ autorização do desenvolvedor da original.
   (`referencia/funcoes.txt`, 266 funções da unit `jukelinux1.pas`).
 - **Troca direta:** usa os mesmos arquivos das máquinas atuais (`/home/jkb/jukelinux`, as configurações `.txt`,
   `/home/jkb/musicas` com `ARTISTA - CD`, `genero.txt` e `capa.jpg`, `tocados.txt`, relógios).
-- **Licença própria** no lugar da trava do pendrive-chave da original.
+- **Sem trava:** não depende do pendrive-chave da original nem de ativação; abre direto.
 - 64 bits, GTK2, roda no Linux Mint 22.
 
 ## Compilar
@@ -44,7 +44,7 @@ O pacote traz um `LEIA-ME.txt` com o passo a passo. O CI publica também o **ger
 executável estático com a mesma chave do build: é da empresa e não vai para as máquinas.
 
 A Nova fica em `/home/jkb/jukelinux/jukelinux`, mesmo caminho e nome da antiga: o que já inicia a jukebox continua
-iniciando, e músicas, configurações, relógios e créditos ficam como estão. Na primeira vez aparece a tela de ativação.
+iniciando, e músicas, configurações, relógios e créditos ficam como estão.
 
 ## Máquina nova
 
@@ -69,23 +69,14 @@ O instalador cria as pastas `/home/jkb/musicas`, `ritmos/` e `letras/`. O que ve
 
 ## Licença
 
-No lugar do pendrive-chave, a Nova usa a tela de ativação da original. Sem licença válida, a jukebox abre em
-**Ativação da Jukebox** mostrando o código da máquina (16 dígitos, tirados do número de série do disco do sistema;
-uma imagem clonada em outro HD tem outro código) e não responde às teclas. A empresa gera a contra-senha:
+A Nova abre direto, sem pendrive-chave e **sem ativação**: não mostra código da máquina nem pede contra-senha.
 
-```bash
-ferramentas/licenca/gerar.sh 1020-7373-4289-6379              # permanente
-ferramentas/licenca/gerar.sh 1020-7373-4289-6379 31/12/2027   # vence nesse dia
-ferramentas/licenca/gerar.sh 1020-7373-4289-6379 30           # vence em 30 dias
-```
-
-O técnico digita os 12 dígitos e clica em Ativar (ou Enter): aparece o "Ativação OK" da original e a jukebox libera
-na hora, sem desligar. A contra-senha leva a validade e uma assinatura HMAC com a chave secreta; o `licenca.txt` guarda
-também o último dia visto, assinado, para atrasar o relógio não estender a validade. A licença é conferida de novo a
-cada hora. Testes: `testes/licenca/rodar.sh`.
+A tela de ativação e o gerador de contra-senhas (`src/licenca.pas`, `ferramentas/licenca/`, testes em
+`testes/licenca/rodar.sh`) continuam no repositório, desligados. Para voltar a exigir ativação, veja o comentário em
+`Nova_Inicia_Licenca` (`src/nova.inc`).
 
 Máquina antiga trocada pela Nova continua com o serial da chave antiga (lido dos arquivos dela); máquina nova recebe um
-serial tirado do código da licença.
+serial tirado do código da máquina.
 
 ## Músicas
 

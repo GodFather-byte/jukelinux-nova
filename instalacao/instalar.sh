@@ -15,7 +15,7 @@
 #      entrar no Linux, com a tela sem apagar nem bloquear (iniciar-jukebox.sh). As configurações a Nova cria ao abrir;
 #   5. instala o baixador de músicas do YouTube (baixar-youtube.sh, yt-dlp, ffmpeg) com um atalho no menu;
 #   6. não mexe em nada mais: músicas, configurações (.txt), relógios e créditos ficam como estão.
-# Na primeira vez que abrir, a Nova mostra a tela de ativação com o código da máquina (ver README, "Licença").
+# A Nova abre direto, sem ativação nem chave.
 set -e
 
 PASTA=/home/jkb/jukelinux
@@ -65,7 +65,16 @@ done
 
 MAQUINA_NOVA=""
 [ -f "$PASTA/jukelinux" ] || MAQUINA_NOVA=sim
-mkdir -p "$PASTA" "$PASTA/ritmos" "$PASTA/letras" "$MUSICAS"
+mkdir -p "$PASTA" "$PASTA/ritmos" "$PASTA/letras"
+# A pasta das músicas pode ser um atalho para o HD de músicas; com o HD desligado o atalho fica solto e
+# "mkdir"/"chown" param nele. Nesse caso não mexe: as músicas aparecem quando o HD for ligado.
+MUSICAS_SOLTA=""
+if [ -L "$MUSICAS" ] && [ ! -e "$MUSICAS" ]; then
+  MUSICAS_SOLTA=sim
+  echo "Aviso: $MUSICAS é um atalho para um disco que não está ligado; não mexi nele."
+else
+  mkdir -p "$MUSICAS"
+fi
 if [ -f "$PASTA/jukelinux" ] && cmp -s "$PASTA/jukelinux" "$NOVO"; then
   echo "Esta versão já está instalada; nada a guardar."
 elif [ -f "$PASTA/jukelinux" ]; then
@@ -113,9 +122,10 @@ chmod 755 "$PASTA/iniciar-jukebox.sh"
 if [ -n "$USUARIO" ]; then
   # numa máquina nova tudo é do usuário da jukebox (ela grava as configurações na pasta)
   if [ -n "$MAQUINA_NOVA" ]; then
-    chown -R "$USUARIO": /home/jkb
+    chown -hR "$USUARIO": /home/jkb
   else
-    chown "$USUARIO": "$PASTA" "$PASTA/ritmos" "$PASTA/letras" "$MUSICAS" "$PASTA/jukelinux" "$PASTA/iniciar-jukebox.sh"
+    chown "$USUARIO": "$PASTA" "$PASTA/ritmos" "$PASTA/letras" "$PASTA/jukelinux" "$PASTA/iniciar-jukebox.sh"
+    [ -n "$MUSICAS_SOLTA" ] || chown "$USUARIO": "$MUSICAS"
     for f in baixar-youtube.sh yt-dlp; do [ -f "$PASTA/$f" ] && chown "$USUARIO": "$PASTA/$f"; done
     [ -f "$PASTA/pix.txt.exemplo" ] && chown "$USUARIO": "$PASTA/pix.txt.exemplo"
   fi
@@ -161,5 +171,4 @@ fi
 
 echo "JukeLinux Nova instalada em $PASTA/jukelinux (usuário: ${USUARIO:-root})."
 echo "Para abrir agora: $PASTA/iniciar-jukebox.sh"
-echo "Ao abrir, se a máquina ainda não tiver licença, aparece a tela de ativação com o código da máquina."
 echo "Para voltar o executável anterior: sudo sh $0 --desfazer"

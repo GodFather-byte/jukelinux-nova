@@ -475,14 +475,13 @@ begin
   end;
 end;
 
+{ A jukebox abre sem ativação: não pede código nem contra-senha (a pedido do dono, 28/11/2026). A tela de ativação e
+  a conferência da licença (TNovaLicenca, acima, e licenca.pas) ficaram no código, desligadas; para voltar a exigir
+  ativação, basta criar o TNovaLicenca aqui, como era:
+      NovaLicenca := TNovaLicenca.Create(PastaJuke);   // PastaJuke = PASTA ou, se vazia, PASTA_JUKELINUX }
 procedure Nova_Inicia_Licenca;
-var
-  PastaJuke: string;
 begin
-  PastaJuke := PASTA;  // a global (o nome da local não pode ser Pasta: o Pascal não diferencia maiúsculas)
-  if PastaJuke = '' then
-    PastaJuke := PASTA_JUKELINUX;
-  NovaLicenca := TNovaLicenca.Create(PastaJuke);
+  Gravalog('Licenca: ativacao desligada, a jukebox abre sem pedir chave');
 end;
 
 { Horas ligadas a partir dos minutos, como a original mostra: com ponto e até 2 casas ("12.5", "3.33"). A original
