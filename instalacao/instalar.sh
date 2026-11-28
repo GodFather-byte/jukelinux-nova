@@ -13,9 +13,10 @@
 #   4. numa máquina nova (sem a JukeLinux antiga): cria /home/jkb/musicas, ritmos/ e letras/, deixa tudo do usuário
 #      que vai rodar a jukebox (jkb, ou quem rodou o sudo se não houver jkb) e põe a jukebox para abrir sozinha ao
 #      entrar no Linux, com a tela sem apagar nem bloquear (iniciar-jukebox.sh). As configurações a Nova cria ao abrir;
-#   5. instala o baixador de músicas do YouTube (baixar-youtube.sh, yt-dlp, ffmpeg) com um atalho no menu;
+#   5. instala o baixador de músicas do YouTube (baixar-youtube.sh, yt-dlp, ffmpeg) com um atalho no menu e o
+#      preparar-cds.sh, que cria o ritmo e as capas das pastas de CD copiadas para a jukebox;
 #   6. não mexe em nada mais: músicas, configurações (.txt), relógios e créditos ficam como estão.
-# Na primeira vez que abrir, a Nova mostra a tela de ativação com o código da máquina (ver README, "Licença").
+# A Nova abre direto, sem ativação nem chave.
 set -e
 
 PASTA=/home/jkb/jukelinux
@@ -58,6 +59,8 @@ if [ -z "$INSTALAR_SEM_APT" ]; then
   apt-get install -y -qq mplayer curl x11-xserver-utils "$GTK" >/dev/null
   # para baixar músicas do YouTube (baixar-youtube.sh): ffmpeg, zenity (janelas) e python3 (o yt-dlp)
   apt-get install -y -qq ffmpeg zenity python3 >/dev/null || echo "Aviso: não instalei ffmpeg/zenity (baixar do YouTube)"
+  # para o preparar-cds.sh escrever o nome do CD na capa feita na hora (sem ele a capa sai lisa)
+  apt-get install -y -qq imagemagick >/dev/null || echo "Aviso: não instalei o imagemagick (capa com o nome do CD)"
 fi
 for programa in mplayer curl xrandr; do
   command -v "$programa" >/dev/null 2>&1 || falha "falta o programa $programa"
@@ -65,7 +68,16 @@ done
 
 MAQUINA_NOVA=""
 [ -f "$PASTA/jukelinux" ] || MAQUINA_NOVA=sim
-mkdir -p "$PASTA" "$PASTA/ritmos" "$PASTA/letras" "$MUSICAS"
+mkdir -p "$PASTA" "$PASTA/ritmos" "$PASTA/letras"
+# A pasta das músicas pode ser um atalho para o HD de músicas; com o HD desligado o atalho fica solto e
+# "mkdir"/"chown" param nele. Nesse caso não mexe: as músicas aparecem quando o HD for ligado.
+MUSICAS_SOLTA=""
+if [ -L "$MUSICAS" ] && [ ! -e "$MUSICAS" ]; then
+  MUSICAS_SOLTA=sim
+  echo "Aviso: $MUSICAS é um atalho para um disco que não está ligado; não mexi nele."
+else
+  mkdir -p "$MUSICAS"
+fi
 if [ -f "$PASTA/jukelinux" ] && cmp -s "$PASTA/jukelinux" "$NOVO"; then
   echo "Esta versão já está instalada; nada a guardar."
 elif [ -f "$PASTA/jukelinux" ]; then
@@ -94,6 +106,12 @@ if [ -f "$AQUI/baixar-youtube.sh" ]; then
   fi
 fi
 
+# CDs novos: o script que cria o ritmo e as capas das pastas copiadas (a jukebox o roda ao abrir)
+if [ -f "$AQUI/preparar-cds.sh" ]; then
+  cp "$AQUI/preparar-cds.sh" "$PASTA/preparar-cds.sh"
+  chmod 755 "$PASTA/preparar-cds.sh"
+fi
+
 # script que abre a jukebox: tela sempre ligada, sem bloqueio, uma jukebox só
 cat > "$PASTA/iniciar-jukebox.sh" <<'FIM'
 #!/bin/sh
@@ -113,10 +131,11 @@ chmod 755 "$PASTA/iniciar-jukebox.sh"
 if [ -n "$USUARIO" ]; then
   # numa máquina nova tudo é do usuário da jukebox (ela grava as configurações na pasta)
   if [ -n "$MAQUINA_NOVA" ]; then
-    chown -R "$USUARIO": /home/jkb
+    chown -hR "$USUARIO": /home/jkb
   else
-    chown "$USUARIO": "$PASTA" "$PASTA/ritmos" "$PASTA/letras" "$MUSICAS" "$PASTA/jukelinux" "$PASTA/iniciar-jukebox.sh"
-    for f in baixar-youtube.sh yt-dlp; do [ -f "$PASTA/$f" ] && chown "$USUARIO": "$PASTA/$f"; done
+    chown "$USUARIO": "$PASTA" "$PASTA/ritmos" "$PASTA/letras" "$PASTA/jukelinux" "$PASTA/iniciar-jukebox.sh"
+    [ -n "$MUSICAS_SOLTA" ] || chown "$USUARIO": "$MUSICAS"
+    for f in baixar-youtube.sh yt-dlp preparar-cds.sh; do [ -f "$PASTA/$f" ] && chown "$USUARIO": "$PASTA/$f"; done
     [ -f "$PASTA/pix.txt.exemplo" ] && chown "$USUARIO": "$PASTA/pix.txt.exemplo"
   fi
 fi
@@ -161,5 +180,4 @@ fi
 
 echo "JukeLinux Nova instalada em $PASTA/jukelinux (usuário: ${USUARIO:-root})."
 echo "Para abrir agora: $PASTA/iniciar-jukebox.sh"
-echo "Ao abrir, se a máquina ainda não tiver licença, aparece a tela de ativação com o código da máquina."
 echo "Para voltar o executável anterior: sudo sh $0 --desfazer"

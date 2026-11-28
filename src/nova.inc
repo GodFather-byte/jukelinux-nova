@@ -475,14 +475,13 @@ begin
   end;
 end;
 
+{ A jukebox abre sem ativação: não pede código nem contra-senha (a pedido do dono, 28/11/2026). A tela de ativação e
+  a conferência da licença (TNovaLicenca, acima, e licenca.pas) ficaram no código, desligadas; para voltar a exigir
+  ativação, basta criar o TNovaLicenca aqui, como era:
+      NovaLicenca := TNovaLicenca.Create(PastaJuke);   // PastaJuke = PASTA ou, se vazia, PASTA_JUKELINUX }
 procedure Nova_Inicia_Licenca;
-var
-  PastaJuke: string;
 begin
-  PastaJuke := PASTA;  // a global (o nome da local não pode ser Pasta: o Pascal não diferencia maiúsculas)
-  if PastaJuke = '' then
-    PastaJuke := PASTA_JUKELINUX;
-  NovaLicenca := TNovaLicenca.Create(PastaJuke);
+  Gravalog('Licenca: ativacao desligada, a jukebox abre sem pedir chave');
 end;
 
 { Horas ligadas a partir dos minutos, como a original mostra: com ponto e até 2 casas ("12.5", "3.33"). A original
@@ -623,6 +622,23 @@ begin
     end;
   except
     { sem permissão na pasta: a abertura segue e registra o erro como a original }
+  end;
+end;
+
+{ CDs novos: uma pasta de músicas copiada para /home/jkb/musicas não aparece na jukebox sem genero.txt e sem as duas
+  capas. O preparar-cds.sh (instalado junto com a jukebox) cria o que falta: o ritmo sai do gênero gravado na música
+  (ou DIVERSOS) e as capas da imagem embutida, de uma imagem da pasta ou do nome do CD. Roda antes de a tela existir,
+  para os CDs novos já entrarem na carga. Sem o script, ou se ele falhar, a jukebox abre do mesmo jeito. }
+procedure Nova_Prepara_Cds;
+const
+  SCRIPT_CDS = '/home/jkb/jukelinux/preparar-cds.sh';
+begin
+  if not FileExists(SCRIPT_CDS) then
+    Exit;
+  try
+    ExecuteProcess('/bin/sh', [SCRIPT_CDS]);
+  except
+    { o script é uma ajuda: a abertura segue }
   end;
 end;
 
